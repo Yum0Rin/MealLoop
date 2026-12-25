@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# 本地运行数据与日志
+demo.db
+*.db
+*.db-wal
+*.db-shm
+*.log
+agent_cache.json
+MealLoop.zip
+
+# 密钥 / 本地环境
+.env
+deploy/.env
+android-native/MealLoop-cloud.apk
+
+# 体积大或仅本地留存的材料
+历史版本/
+隔离-web版/
+截图/
+android-native/演示录制/
+android-native/shots-v*/
+android-native/build/
+android-native/build2/
+android-native/*.idsig
+android-native/debug.keystore
+
+# 演示视频与旧版生成物（本地留存）
+演示视频*
+项目说明.pdf
+项目说明.docx
+项目说明.tex
+项目说明.aux
+项目说明.out
+项目说明.log
+m7.json
+m30.json
+
+# 内部过程文档（不进公开仓库）
+任务状态*.md
+团队分工-*.md
+提案-*.md
+待补反馈-*.md
+交付文档进度-*.md
+改造方案-*.md
+验收/审核报告-*.md
+
+# 系统文件
+.DS_Store
+Thumbs.db

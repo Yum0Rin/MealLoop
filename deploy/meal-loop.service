@@ -1,0 +1,58 @@
+# MealLoop 后端 systemd 单元（不用 Docker 时的方案）
+#
+# 装法：
+#   sudo useradd -r -s /usr/sbin/nologin mealloop
+#   sudo mkdir -p /opt/mealloop && sudo chown -R mealloop:mealloop /opt/mealloop
+#   # 把仓库内容（含 app/ 和 requirements.txt）放到 /opt/mealloop
+#   sudo -u mealloop python3 -m venv /opt/mealloop/.venv
+#   sudo -u mealloop /opt/mealloop/.venv/bin/pip install -r /opt/mealloop/requirements.txt
+#
+#   # 密钥与口令只写在这个文件里，权限 600、属主 root
+#   sudo install -d -m 700 /etc/mealloop
+#   sudo vi /etc/mealloop/mealloop.env        # 格式见 deploy/.env.example
+#   sudo chmod 600 /etc/mealloop/mealloop.env
+#
+#   sudo cp deploy/meal-loop.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now mealloop
+#   systemctl status mealloop && journalctl -u mealloop -f
+#
+# 服务只监听 127.0.0.1:8010，公网入口由 nginx 反代（见 deploy/nginx-mealloop.conf）。
+
+[Unit]
+Description=MealLoop backend (FastAPI + uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# 换成非 root 的专用账号
+User=mealloop
+Group=mealloop
+
+WorkingDirectory=/opt/mealloop
+
+# 密钥与口令只在这里，不进代码、不进交付包
+EnvironmentFile=/etc/mealloop/mealloop.env
+
+ExecStart=/opt/mealloop/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010 --proxy-headers --forwarded-allow-ips=127.0.0.1
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+KillSignal=SIGINT
+
+# 加固：只允许写 WorkingDirectory（demo.db、agent_cache.json 都落在这）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mealloop
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mealloop
+
+[Install]
+WantedBy=multi-user.target
